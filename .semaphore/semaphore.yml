@@ -25,7 +25,7 @@ blocks:
           - cache restore
           - bundle config set deployment 'true'
           - bundle config set path 'vendor/bundle'
-          - bundle install -j 4
+          - bundle install
           - cache store
           - bin/rails db:prepare
       jobs:
