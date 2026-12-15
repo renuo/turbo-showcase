@@ -2,7 +2,7 @@ version: v1.0
 name: turbo-showcase
 agent:
   machine:
-    type: e2-standard-2
+    type: f1-standard-2
     os_image: ubuntu2204
 auto_cancel:
   running:
