@@ -1,0 +1,6 @@
+# CI jobs, run on whichever machine of the takt fleet has room: `takt run test`.
+# The jobs run in .devcontainer; .github/workflows/ci.yml runs them for every push.
+prepare: bundle check > /dev/null || bundle install --quiet
+
+jobs:
+  test: bin/rails db:prepare > /dev/null && bin/check

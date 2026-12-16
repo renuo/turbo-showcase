@@ -38,8 +38,7 @@ blocks:
             - artifact push job tmp/screenshots --force || true
             - artifact push job log/test.log --force || true
 
+# GitHub Actions deploys main now (.github/workflows/deploy.yml); this promotion is a manual fallback.
 promotions:
   - name: main-deploy
     pipeline_file: main-deploy.yml
-    auto_promote:
-      when: "result = 'passed' and branch = 'main'"

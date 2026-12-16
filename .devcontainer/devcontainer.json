@@ -1,0 +1,4 @@
+{
+  "name": "turbo-showcase",
+  "image": "ghcr.io/renuo/rails-ci:3.4.13"
+}

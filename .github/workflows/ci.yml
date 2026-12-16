@@ -1,0 +1,41 @@
+# Every job of takt.yml goes to the takt fleet, which runs it on any machine with room.
+# deploy.yml deploys main after the checks pass there.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    name: ${{ matrix.job }}
+    runs-on: self-hosted
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [test]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # takt knows a project by its first commit, which a shallow clone doesn't have
+          fetch-depth: 0
+      - run: takt run --name "turbo-showcase ${{ matrix.job }}" --artifact tmp/screenshots ${{ matrix.job }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.job }}
+          if-no-files-found: ignore
+          path: tmp/screenshots
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref_name == 'main'
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
