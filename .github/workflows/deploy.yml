@@ -1,0 +1,28 @@
+# Pushes main to Dokku, the way .semaphore/main-deploy.yml did. ci.yml runs it after the checks pass on main.
+name: Deploy
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: main
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Dokku refuses a push from a shallow clone
+          fetch-depth: 0
+      - run: |
+          mkdir -p ~/.ssh && printf "%s\n" "$DOKKU_SSH_KEY" > ~/.ssh/dokku && chmod 600 ~/.ssh/dokku
+          git push -f "ssh://dokku@$DOKKU_SERVER_IP:22/turbo-showcase" HEAD:refs/heads/main
+        env:
+          DOKKU_SSH_KEY: ${{ secrets.DOKKU_SSH_KEY }}
+          DOKKU_SERVER_IP: ${{ secrets.DOKKU_SERVER_IP }}
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/dokku -o StrictHostKeyChecking=accept-new
